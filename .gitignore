@@ -1,0 +1,22 @@
+# Proprietary local discovery engines & private experiments (NEVER publish)
+rust/
+engine/
+private/
+search/
+scratch/
+*.local.*
+
+# Build artifacts
+lean/.lake/
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+__pycache__/
+*.pyc
+ci_py_tubes/
+ci_julia_tubes/
+py_tubes_*.json
+julia_tubes_*.json

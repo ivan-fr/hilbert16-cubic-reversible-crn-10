@@ -1,0 +1,15 @@
+import ReversibleCubicCrn
+
+#print axioms ReversibleCubicCrn.crn10_exact_degree_3
+#print axioms ReversibleCubicCrn.crn10_equilibria
+#print axioms ReversibleCubicCrn.crn10_hasDerivAt
+#print axioms ReversibleCubicCrn.crn10_focus1_attracting
+#print axioms ReversibleCubicCrn.crn10_focus2_repelling
+#print axioms ReversibleCubicCrn.crn10_strictly_reversible_R3
+#print axioms ReversibleCubicCrn.crn10_rate_dynamic_range
+#print axioms ReversibleCubicCrn.crn10_single_linkage_class_weakly_reversible
+#print axioms ReversibleCubicCrn.crn10_mass_action_exact_match
+#print axioms ReversibleCubicCrn.crn10_hars_toth_boundary_inward
+#print axioms ReversibleCubicCrn.crn10_global_lyapunov_trapping
+#print axioms ReversibleCubicCrn.r3_interior_spanning_basis_theorem
+#print axioms ReversibleCubicCrn.krawczyk_exists_unique_regular_zero

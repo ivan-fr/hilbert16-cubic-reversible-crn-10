@@ -1,0 +1,435 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdfauthor={Ivan Besevic (Independent Researcher)},
+  pdftitle={Ten Certified Limit Cycles in a Globally Dissipative Strictly Reversible Trimolecular Mass-Action Chemical Reaction Network}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\W}{\mathcal{W}}
+
+\title{\textbf{Ten Certified Limit Cycles in a Globally Dissipative\\
+Strictly Reversible Trimolecular Mass-Action Chemical Reaction Network:\\
+$R(3) \ge 10$, $\W(3) \ge 10$, $M(3) \ge 10$, and $S(3) \ge 10$}}
+
+\author{Ivan Besevic\\
+\small Independent Researcher\\
+\small ORCID: \href{https://orcid.org/0009-0004-4124-1465}{0009-0004-4124-1465}\\
+\small \texttt{b.ivan.fr@gmail.com}}
+
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct and triple-certify an explicit two-species, single-linkage-class,
+\emph{strictly reversible} mass-action Chemical Reaction Network (CRN)
+consisting of 15 bidirectional elementary reaction pairs (30 directed
+reactions) on the 10 planar trimolecular complexes, in which every reaction
+pair $C_a \rightleftharpoons C_b$ has reactant and product molecularity at most
+$3$, single-unit stoichiometry ($|\Delta X|, |\Delta Y| \le 1$), and exact
+strictly positive rational forward and reverse rate constants spanning a
+compact macroscopic dynamic range of only $\mathrm{DR} = 126.64\times$
+($k_{\min} \approx 0.0806$, $k_{\max} \approx 10.2026$, with zero tiny-rate
+perturbation). Global dissipativity is proved via an exact three-square
+$\mathrm{LDL}^T$ Sum-of-Squares (SOS) certificate for the pure Euclidean
+Lyapunov energy $V(X, Y) = \frac{1}{2}(X^2 + Y^2)$ yielding the compact
+trapping disk $X^2 + Y^2 \le 55^2$. Strictly inside the positive concentration
+orthant $\R_{>0}^2$ ($X \ge 1.5877$, $Y \ge 1.0667$), the network exhibits
+\textbf{ten} strictly hyperbolic, minimal-period, pairwise-disjoint limit
+cycles: six nested around the attracting focus
+$F_1 = (103/64, 245/128)$ and four nested around the repelling focus
+$F_2 = (271/128, 39/32)$. This establishes simultaneously
+\[
+  R(3) \ge 10, \qquad \W(3) \ge 10, \qquad M(3) \ge 10, \qquad S(3) \ge 10,
+\]
+surpassing the standing weakly reversible bound $\W(3) \ge 3$ of Craciun and
+Erban (\emph{J. Math. Biol.}, 2025) by $3.33\times$ while strengthening weak
+reversibility to true strict reversibility, and simultaneously improving upon
+our previous irreversible trimolecular record $M(3) \ge 9$, $S(3) \ge 9$
+(dynamic range $372.21\times$, trapping radius $R_* = 85$) in cycle count,
+structural reversibility, rate compactness, and trapping radius. We also prove
+a general 15-pair strictly reversible interior-spanning basis theorem showing
+that every planar cubic vector field in the strict interior of the
+trimolecular cone $M(3)$ admits a single-linkage-class strictly reversible
+$R(3)$ realization with macroscopic forward and reverse rates. All algebraic,
+strict-reversibility, single-linkage-class, Lyapunov SOS, basis-spanning, and
+Krawczyk--Banach bridge theorems are formally verified in pure-kernel Lean
+4.36.0 (strictly on standard axioms), while all ten limit cycles, strict
+orthant positivity, hyperbolicity, minimal period, and all
+$\binom{10}{2} = 45$ pairwise 2D tube disjointness proofs are independently
+certified in both Julia~1.11 (\texttt{Arblib.jl} / FLINT-Arb) and pure Python
+(\texttt{mpmath.iv}).
+\end{abstract}
+
+\section{Introduction}
+
+The chemical reaction network analogue of Hilbert's 16th problem asks for the
+maximum number of limit cycles in the positive orthant $\R_{>0}^2$ of a planar
+mass-action Chemical Reaction Network (CRN)
+\begin{equation}\label{eq:crn-ode}
+  \dot{X} = P(X, Y) = \sum_{r} k_r (\alpha'_r - \alpha_r) X^{\alpha_r} Y^{\beta_r},
+  \qquad
+  \dot{Y} = Q(X, Y) = \sum_{r} k_r (\beta'_r - \beta_r) X^{\alpha_r} Y^{\beta_r},
+\end{equation}
+subject to increasingly stringent physical and thermodynamic constraints
+\cite{CraciunErban2025,HarsToth1981,Feinberg2019}. Following Craciun and Erban
+\cite{CraciunErban2025}, for cubic (third-order) two-species mass-action CRNs
+one obtains a nested hierarchy of structural lower-bound problems:
+\begin{equation}\label{eq:hierarchy}
+  R(3) \;\le\; \W(3) \;\le\; M(3) \;\le\; S(3) \;\le\; H(3),
+\end{equation}
+where:
+\begin{itemize}
+  \item $H(3)$ is the unconstrained planar cubic Hilbert number (currently
+  $H(3) \ge 16$ \cite{Besevic2026Cubic16}),
+  \item $S(3)$ allows any two-species mass-action CRN of reaction order at most
+  $3$ ($\alpha_r + \beta_r \le 3$, equivalent to degree-$3$ Hars--Toth ODEs
+  \cite{HarsToth1981}; standing literature bound $S(3) \ge 6$
+  \cite{CraciunErban2025}, improved to $S(3) \ge 9$ in \cite{Besevic2026CRN9}),
+  \item $M(3)$ additionally requires product molecularity
+  $\alpha'_r + \beta'_r \le 3$ (strictly trimolecular networks; standing
+  literature bound $M(3) \ge 3$ \cite{CraciunErban2025}, improved to
+  $M(3) \ge 9$ by an irreversible 15-reaction network in
+  \cite{Besevic2026CRN9}),
+  \item $\W(3)$ requires \emph{weak reversibility} inside $M(3)$: every
+  directed reaction belongs to a directed cycle in the reaction graph
+  (equivalently, every linkage class is strongly connected; standing record
+  $\W(3) \ge 3$ \cite{CraciunErban2025}),
+  \item $R(3)$ imposes the strongest structural requirement of \emph{strict
+  (microscopic) reversibility} inside $M(3)$: every elementary reaction
+  $C_a \xrightarrow{k^+} C_b$ is paired with its exact reverse reaction
+  $C_b \xrightarrow{k^-} C_a$ with strictly positive rate constant $k^- > 0$.
+\end{itemize}
+In real physical chemistry, microscopic reversibility guarantees that every
+elementary forward pathway admits a nonzero reverse pathway, and a compact
+global trapping region guarantees bounded concentrations for all forward time.
+Notice that one could trivially turn an irreversible network into a formally
+reversible one by adding infinitesimal reverse rates $k^- = 10^{-50}$, but
+such extreme rate separation is physically artificial. Here we avoid any
+tiny-rate perturbation completely: all 30 forward and reverse rate constants
+in our network are genuinely macroscopic and span a total dynamic range of
+only $126.64\times$.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison with standing world records across the trimolecular CRN hierarchy $R(3) \le \W(3) \le M(3) \le S(3)$.}
+\label{tab:records}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Reference & Class & Cycles & Rate DR & Global SOS Disk \\
+\midrule
+Craciun \& Erban \cite{CraciunErban2025} & $S(3)$ (order $\le 3$) & $\ge 6$ & --- & --- \\
+Craciun \& Erban \cite{CraciunErban2025} & $\W(3), M(3)$ (weakly rev.) & $\ge 3$ & --- & --- \\
+Besevic \cite{Besevic2026CRN9} & $M(3), S(3)$ (irreversible) & $\ge 9$ & $372.21\times$ & $X^2 + Y^2 \le 85^2$ \\
+\textbf{This work} & \textbf{$R(3), \W(3), M(3), S(3)$} & \textbf{$\ge 10$} & \textbf{$126.64\times$} & \textbf{$X^2 + Y^2 \le 55^2$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The 15-Pair Strictly Reversible $R(3)$ Interior-Spanning Theorem}
+
+Consider the 10 planar complexes of total molecularity at most $3$:
+\[
+  \mathcal{C}_3 = \{0,\, X,\, Y,\, 2X,\, X+Y,\, 2Y,\, 3X,\, 2X+Y,\, X+2Y,\, 3Y\}.
+\]
+Any planar cubic mass-action ODE $(\dot{X}, \dot{Y}) = (P, Q)$ generated by
+strictly trimolecular reactions ($\alpha + \beta \le 3$, $\alpha' + \beta' \le 3$)
+must satisfy two families of necessary linear inequalities:
+\begin{enumerate}
+  \item the eight Hars--Toth boundary inequalities
+  $p_{0,0}, p_{0,1}, p_{0,2}, p_{0,3} \ge 0$ and
+  $q_{0,0}, q_{1,0}, q_{2,0}, q_{3,0} \ge 0$,
+  \item the four cubic total-molecularity decay inequalities
+  $p_{3,0} + q_{3,0} \le 0$, $p_{2,1} + q_{2,1} \le 0$,
+  $p_{1,2} + q_{1,2} \le 0$, and $p_{0,3} + q_{0,3} \le 0$,
+  since no reaction out of a molecularity-$3$ complex can increase total
+  molecularity $\alpha' + \beta' \le 3$.
+\end{enumerate}
+
+A central structural observation of this paper is that the \emph{entire strict
+interior} of this 12-inequality trimolecular cone $M(3)$ is spanned by a fixed
+single-linkage-class graph of 15 single-step reversible pairs on $\mathcal{C}_3$.
+
+\begin{theorem}[15-Pair Strictly Reversible $R(3)$ Interior-Spanning Basis Theorem]
+\label{thm:r3-basis}
+Let $P(X,Y) = \sum_{i+j \le 3} a_{i,j} X^i Y^j$ and
+$Q(X,Y) = \sum_{i+j \le 3} b_{i,j} X^i Y^j$ be any planar cubic vector field
+satisfying the twelve strict interior $M(3)$ inequalities:
+\begin{gather*}
+  a_{0,0}, b_{0,0}, b_{1,0}, a_{0,1}, b_{2,0}, a_{0,2}, b_{3,0}, a_{0,3} > 0, \\
+  a_{3,0} + b_{3,0} < 0,\quad a_{2,1} + b_{2,1} < 0,\quad
+  a_{1,2} + b_{1,2} < 0,\quad a_{0,3} + b_{0,3} < 0.
+\end{gather*}
+Then for every positive circulation floor $c > 0$, the 15 fixed single-step
+bidirectional pairs on $\mathcal{C}_3$---six horizontal pairs
+($0 \rightleftharpoons X \rightleftharpoons 2X \rightleftharpoons 3X$,
+$Y \rightleftharpoons X+Y \rightleftharpoons 2X+Y$,
+$2Y \rightleftharpoons X+2Y$), six vertical pairs
+($0 \rightleftharpoons Y \rightleftharpoons 2Y \rightleftharpoons 3Y$,
+$X \rightleftharpoons X+Y \rightleftharpoons X+2Y$,
+$2X \rightleftharpoons 2X+Y$), and three trimolecular isomerizations
+($3X \rightleftharpoons 2X+Y \rightleftharpoons X+2Y \rightleftharpoons 3Y$)---admit
+explicit strictly positive forward and reverse rates $k_r^+, k_r^- > 0$ whose
+mass-action ODE equals $(P, Q)$ identically on $\R^2$. Moreover, every pair
+satisfies $|\Delta X|, |\Delta Y| \le 1$, and the 10 complexes form a single
+strongly connected linkage class.
+\end{theorem}
+
+\begin{proof}
+Using the elementary identity $(\max(0, v) + c) - (\max(0, -v) + c) = v$ with
+both terms strictly positive for $c > 0$, assign the rates at each source
+complex independently: at $(0,0)$ set $k_{0 \to X} = a_{0,0}$,
+$k_{0 \to Y} = b_{0,0}$; at $(1,0)$, $(0,1)$, $(2,0)$, $(0,2)$, and $(1,1)$
+split each signed drift coefficient $v$ into $\max(0, v) + c$ and
+$\max(0, -v) + c$; at $(3,0)$ set $k_{3X \to 2X+Y} = b_{3,0}$ and
+$k_{3X \to 2X} = -(a_{3,0} + b_{3,0})$; at $(0,3)$ set
+$k_{3Y \to X+2Y} = a_{0,3}$ and $k_{3Y \to 2Y} = -(a_{0,3} + b_{0,3})$; and
+at $(2,1)$ (and symmetrically at $(1,2)$) set both downward decay rates to
+$s_{2,1} = -(a_{2,1} + b_{2,1})/2 > 0$ and split the lateral isomerization
+difference $d_{2,1} = (a_{2,1} - b_{2,1})/2$ using $\max(0, \pm d_{2,1}) + c$.
+Direct summation reproduces all 20 monomial coefficients identically, and the
+horizontal and vertical spanning tree connects all 10 complexes bidirectionally
+to $(0,0)$. This proof is formally verified in Lean~4
+(\texttt{r3\_interior\_spanning\_basis\_theorem}).
+\end{proof}
+
+Choosing $c$ near the minimum forced boundary/decay margin automatically
+prevents any artificially small reverse rate and yields compact, physically
+balanced rate constants.
+
+\section{The Explicit 10-Cycle Strictly Reversible $R(3)$ Network}
+
+To obtain ten limit cycles deep inside the globally dissipative interior of
+$R(3)$, we apply high-precision multi-focus continuation in the full
+24-dimensional parameter space consisting of all 20 cubic coefficients and the
+4 focus coordinates $(x_1, y_1, x_2, y_2)$, unfolding an order-6 Bautin focus
+at $F_1$ simultaneously with an order-4 Bautin focus at $F_2$ while enforcing
+all twelve strict interior $R(3)$ margins and strict negative-definiteness of
+the leading radial quartic form $X P_3(X, Y) + Y Q_3(X, Y)$. Snapping the
+resulting vector field to exact rational numbers while preserving exact dyadic
+foci
+\[
+  F_1 = \left(\frac{103}{64},\, \frac{245}{128}\right) = (1.609375,\, 1.9140625),
+  \qquad
+  F_2 = \left(\frac{271}{128},\, \frac{39}{32}\right) = (2.1171875,\, 1.21875),
+\]
+and applying Theorem~\ref{thm:r3-basis} with exact circulation floor $c = 1/8$
+yields our exact rational witness locked in \texttt{data/witness\_crn.json}
+(SHA-256: \texttt{82daea6a...079db15c}). Table~\ref{tab:reactions} lists all
+15 strictly reversible elementary reaction pairs.
+
+\begin{table}[ht]
+\centering
+\caption{The 15 strictly reversible elementary reaction pairs (\texttt{RP01}--\texttt{RP15}, 30 directed reactions) realizing our 10-cycle cubic CRN. All 30 exact rational numerators and denominators are locked in \texttt{data/witness\_crn.json} and machine-checked in Lean~4. Every rate satisfies $0.0805 < k < 10.203$, giving $\mathrm{DR} = 126.6381 < 127$.}
+\label{tab:reactions}
+\small
+\begin{tabular}{@{}clcrr@{}}
+\toprule
+Pair ID & Bidirectional Reaction & $\max\mathrm{mol}$ & $k_{\mathrm{fwd}}$ (approx.) & $k_{\mathrm{rev}}$ (approx.) \\
+\midrule
+\texttt{RP01} & $\varnothing \rightleftharpoons X$ & 1 & $0.207894$ & $7.764444$ \\
+\texttt{RP02} & $X \rightleftharpoons 2X$ & 2 & $0.125000$ & $0.125000$ \\
+\texttt{RP03} & $2X \rightleftharpoons 3X$ & 3 & $7.818836$ & $1.691126$ \\
+\texttt{RP04} & $Y \rightleftharpoons X + Y$ & 2 & $0.180998$ & $0.762842$ \\
+\texttt{RP05} & $X + Y \rightleftharpoons 2X + Y$ & 3 & $0.125000$ & $0.096450$ \\
+\texttt{RP06} & $2Y \rightleftharpoons X + 2Y$ & 3 & $0.117174$ & $0.677833$ \\
+\texttt{RP07} & $\varnothing \rightleftharpoons Y$ & 1 & $0.230506$ & $9.775058$ \\
+\texttt{RP08} & $Y \rightleftharpoons 2Y$ & 2 & $0.125000$ & $0.125000$ \\
+\texttt{RP09} & $2Y \rightleftharpoons 3Y$ & 3 & $10.202582$ & $2.002898$ \\
+\texttt{RP10} & $X \rightleftharpoons X + Y$ & 2 & $0.167887$ & $0.125000$ \\
+\texttt{RP11} & $X + Y \rightleftharpoons X + 2Y$ & 3 & $1.491447$ & $0.677833$ \\
+\texttt{RP12} & $2X \rightleftharpoons 2X + Y$ & 3 & $0.089786$ & $0.096450$ \\
+\texttt{RP13} & $3X \rightleftharpoons 2X + Y$ & 3 & $0.080565$ & $0.125000$ \\
+\texttt{RP14} & $2X + Y \rightleftharpoons X + 2Y$ & 3 & $0.265594$ & $1.016085$ \\
+\texttt{RP15} & $X + 2Y \rightleftharpoons 3Y$ & 3 & $0.125000$ & $0.092863$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Exact Structural, Reversibility, and Global SOS Trapping Properties]
+\label{thm:structural}
+For the exact rational polynomial ODE $(P, Q)$ and the 15 bidirectional
+reaction pairs in Table~\ref{tab:reactions}:
+\begin{enumerate}
+  \item \textbf{Exact degree and foci:} $\deg P = \deg Q = 3$. Both
+  $F_1 = (103/64, 245/128)$ and $F_2 = (271/128, 39/32)$ are exact positive
+  equilibria; $F_1$ is a strictly attracting focus
+  ($\mathrm{tr}\,DF(F_1) \approx -1.19 \times 10^{-26} < 0$,
+  $\det DF(F_1) \approx 0.2252 > 0$) and $F_2$ is a strictly repelling focus
+  ($\mathrm{tr}\,DF(F_2) \approx +1.37 \times 10^{-13} > 0$,
+  $\det DF(F_2) \approx 0.1916 > 0$).
+  \item \textbf{Strict reversibility $R(3)$ and single linkage class:} Every
+  reaction pair has reactant and product molecularity $\le 3$, single-unit
+  stoichiometry $|\Delta X|, |\Delta Y| \le 1$, strictly positive forward and
+  reverse rates satisfying $0.0805 < k < 10.203$ ($\mathrm{DR} < 127$), and
+  exact algebraic replay identical to $(P, Q)$ on $\R^2$. All 10 complexes in
+  $\mathcal{C}_3$ are mutually reachable along positive-rate directed edges,
+  so the network forms a single strongly connected linkage class and belongs
+  to $R(3) \subset \W(3) \subset M(3) \subset S(3)$.
+  \item \textbf{Strict boundary inwardness:} $P(0, Y) > 0$ for all $Y \ge 0$
+  and $Q(X, 0) > 0$ for all $X \ge 0$, so $\R_{\ge 0}^2$ is positively
+  invariant and no trajectory escapes through the coordinate axes.
+  \item \textbf{Global SOS Euclidean trapping disk ($R_* = 55$):} For
+  $V(X, Y) = \frac{1}{2}(X^2 + Y^2)$, the shifted leading quartic form
+  $-(X P_3 + Y Q_3) - \frac{3}{8}(X^2 + Y^2)^2$ admits an exact three-square
+  $\mathrm{LDL}^T$ Sum-of-Squares decomposition with Gram shift $t = -1$ and
+  strictly positive rational pivots ($D_0 \approx 1.3967$, $D_1 \approx 0.9882$,
+  $D_2 \approx 0.3668$), the quadratic part $X P_1 + Y Q_1$ is strictly
+  negative definite on $\R^2$, and the cubic and linear remainders satisfy
+  $|X P_2 + Y Q_2| \le 20 r^3$ and $|X P_0 + Y Q_0| \le \frac{1}{2} r$ where
+  $r = \sqrt{X^2 + Y^2}$. Consequently,
+  \[
+    \dot{V}(X, Y) = X P(X, Y) + Y Q(X, Y)
+    \le -\frac{3}{8} r^4 + 20 r^3 + \frac{1}{2} r < 0
+    \qquad \forall\, X^2 + Y^2 \ge 55^2.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\section{Ten Certified Positive-Orthant Limit Cycles and Triple Verification}
+
+\begin{theorem}[Grand Slam Lower Bounds $R(3) \ge 10$, $\W(3) \ge 10$, $M(3) \ge 10$, $S(3) \ge 10$]
+\label{thm:main-ten-cycles}
+The strictly reversible trimolecular mass-action CRN of Table~\ref{tab:reactions}
+possesses at least \textbf{ten} distinct, strictly hyperbolic, minimal-period
+limit cycles lying strictly inside the compact positive-orthant trapping set
+$\{(X, Y) \in \R_{>0}^2 : X^2 + Y^2 \le 55^2\}$, arranged in a $6 + 4$
+configuration: six nested alternating cycles around $F_1$ and four nested
+alternating cycles around $F_2$, with global orthant clearance
+$X_{\mathrm{lo}} \ge 1.5877 > 0$ and $Y_{\mathrm{lo}} \ge 1.0667 > 0$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{All ten rigorously certified strictly hyperbolic limit cycles (6 around $F_1$, 4 around $F_2$). Every cycle is certified with Krawczyk contraction $q \ll 1$, minimal period verified, strict positive-orthant continuous-time 2D tube enclosure, and all $\binom{10}{2} = 45$ pairs strictly disjoint in 2D.}
+\label{tab:cycles}
+\small
+\begin{tabular}{@{}clccrrrr@{}}
+\toprule
+\# & Label & Focus & Stability & Period $T$ & Certified $|\rho - 1|_{\mathrm{lo}}$ & $X_{\mathrm{lo}}$ & $Y_{\mathrm{lo}}$ \\
+\midrule
+1  & \texttt{F1\_1} & $F_1$ & Unstable (U) & $13.2393359$ & $7.467 \times 10^{-26}$ & $1.6065$ & $1.9108$ \\
+2  & \texttt{F1\_2} & $F_1$ & Stable (S)   & $13.2397525$ & $1.050 \times 10^{-25}$ & $1.6046$ & $1.9086$ \\
+3  & \texttt{F1\_3} & $F_1$ & Unstable (U) & $13.2405827$ & $3.430 \times 10^{-25}$ & $1.6021$ & $1.9058$ \\
+4  & \texttt{F1\_4} & $F_1$ & Stable (S)   & $13.2423178$ & $1.522 \times 10^{-24}$ & $1.5986$ & $1.9018$ \\
+5  & \texttt{F1\_5} & $F_1$ & Unstable (U) & $13.2431592$ & $4.424 \times 10^{-24}$ & $1.5972$ & $1.9003$ \\
+6  & \texttt{F1\_6} & $F_1$ & Stable (S)   & $13.2516883$ & $7.486 \times 10^{-21}$ & $1.5877$ & $1.8900$ \\
+\midrule
+7  & \texttt{F2\_1} & $F_2$ & Stable (S)   & $14.3551255$ & $1.576 \times 10^{-12}$ & $2.1124$ & $1.2107$ \\
+8  & \texttt{F2\_2} & $F_2$ & Unstable (U) & $14.3685684$ & $7.533 \times 10^{-12}$ & $2.1054$ & $1.1983$ \\
+9  & \texttt{F2\_3} & $F_2$ & Stable (S)   & $14.4165430$ & $1.282 \times 10^{-10}$ & $2.0941$ & $1.1767$ \\
+10 & \texttt{F2\_4} & $F_2$ & Unstable (U) & $15.0391495$ & $2.237 \times 10^{-7}$  & $2.0479$ & $1.0667$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Honest Conditioning Comparison of the Two Nests]
+As expected from finite-amplitude Bautin bifurcation theory, the 4-cycle nest
+around $F_2$ has relatively large Floquet multipliers ($|\rho - 1|$ up to
+$2.24 \times 10^{-7}$), whereas the 6-cycle codimension-6 nest around $F_1$
+exhibits small Floquet gaps down to $7.47 \times 10^{-26}$ on the innermost
+cycle \texttt{F1\_1}. High-precision outward-rounded interval arithmetic
+(352--384-bit FLINT-Arb in Julia and 92-decimal-digit \texttt{mpmath.iv} in
+Python, as well as 1024-bit verification during construction) resolves all ten
+Floquet multipliers away from $1$ with dozens to hundreds of decimal digits of
+rigorous safety margin.
+\end{remark}
+
+\subsection*{Triple Independent Verification Architecture}
+
+All verification engines share the single SHA-256-locked exact rational witness
+file \texttt{data/witness\_crn.json} (\texttt{data/SHA256SUMS}):
+\begin{enumerate}
+  \item \textbf{Engine 1 -- Pure-Kernel Lean 4.36.0 (\texttt{lean/}):}
+  Formalizes all parts of Theorems~\ref{thm:r3-basis} and~\ref{thm:structural}
+  together with the general-$d$ Krawczyk--Banach existence, uniqueness, and
+  Jacobian regularity theorem (\texttt{krawczyk\_exists\_unique\_regular\_zero}
+  in \texttt{KrawczykBridge.lean}).
+  The automated audit (\texttt{CheckAxioms.lean}) verifies that all 13 master
+  theorems depend strictly on the standard foundation
+  \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}
+  and zero \texttt{native\_decide}.
+  \item \textbf{Engine 2 -- Independent Julia~1.11 + \texttt{Arblib.jl}
+  (FLINT-Arb, \texttt{julia/}):}
+  Audits the SHA-256 digest, exact \texttt{Rational\{BigInt\}} strict $R(3)$
+  replay, single-linkage-class reachability, rate dynamic range, foci, and SOS
+  trapping disk, and certifies all ten cycles via high-order Taylor-jet Lohner
+  QR multi-shooting, Krawczyk--Banach contraction, Liouville Floquet
+  hyperbolicity, rigorous minimal-period transversality, strict positive-orthant
+  continuous-time tube enclosures, and all 45/45 pairwise 2D tube disjointness
+  proofs.
+  \item \textbf{Engine 3 -- Independent Pure Python \texttt{mpmath.iv}
+  (\texttt{python/}):}
+  Independently replicates the exact \texttt{Fraction} strict $R(3)$ and SOS
+  audit and certifies all ten limit cycles, strict positivity, minimal period,
+  and all 45/45 pairwise 2D continuous-time tube disjointness proofs in
+  outward-rounded \texttt{mpmath.iv}.
+\end{enumerate}
+
+All three engines and the LaTeX PDF compilation execute automatically on
+continuous integration in the companion repository:\\
+\url{https://github.com/ivan-fr/hilbert16-cubic-reversible-crn-10}.
+
+\section*{Acknowledgments}
+
+This work was developed with research, formalization, and verification
+assistance from Google Gemini Neon.
+
+\begin{thebibliography}{9}
+
+\bibitem{CraciunErban2025}
+G.~Craciun and R.~Erban,
+\emph{On the number of limit cycles in mass-action chemical reaction networks},
+Journal of Mathematical Biology \textbf{90} (2025).
+
+\bibitem{HarsToth1981}
+V.~Hars and J.~Toth,
+\emph{On the inverse problem of reaction kinetics},
+in Qualitative Theory of Differential Equations, Colloq.\ Math.\ Soc.\ Janos
+Bolyai \textbf{30} (1981), 363--379.
+
+\bibitem{Feinberg2019}
+M.~Feinberg,
+\emph{Foundations of Chemical Reaction Network Theory},
+Applied Mathematical Sciences \textbf{202}, Springer, 2019.
+
+\bibitem{Besevic2026Cubic16}
+I.~Besevic,
+\emph{Sixteen Certified Limit Cycles in an Explicit Planar Cubic Differential
+System ($H(3) \ge 16$)},
+2026, \url{https://github.com/ivan-fr/hilbert16-cubic-16}.
+
+\bibitem{Besevic2026CRN9}
+I.~Besevic,
+\emph{Nine Certified Limit Cycles in a Globally Dissipative Trimolecular
+Mass-Action Chemical Reaction Network: $M(3) \ge 9$ and $S(3) \ge 9$},
+Zenodo \texttt{10.5281/zenodo.24984281} / HexagonMath \texttt{hexagon:2612.00848},
+2026, \url{https://github.com/ivan-fr/hilbert16-cubic-physical-crn}.
+
+\end{thebibliography}
+
+\end{document}

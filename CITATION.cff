@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, formal proofs, or certified dataset, please cite it as below."
+title: "Ten Certified Limit Cycles in a Globally Dissipative Strictly Reversible Trimolecular Mass-Action Chemical Reaction Network: R(3) >= 10, W(3) >= 10, M(3) >= 10, and S(3) >= 10"
+authors:
+  - family-names: "Besevic"
+    given-names: "Ivan"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0004-4124-1465"
+    email: "b.ivan.fr@gmail.com"
+type: software
+license: MIT
+repository-code: "https://github.com/ivan-fr/hilbert16-cubic-reversible-crn-10"
+version: "1.0.0"
+date-released: "2026-12-10"
+keywords:
+  - "chemical reaction networks"
+  - "strictly reversible mass-action kinetics"
+  - "weakly reversible networks"
+  - "trimolecular reactions"
+  - "Hilbert's 16th problem"
+  - "limit cycles"
+  - "global dissipativity"
+  - "Lean 4"
+  - "FLINT-Arb"
+  - "interval arithmetic"

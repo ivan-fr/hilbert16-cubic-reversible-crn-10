@@ -1,0 +1,16 @@
+name = "ReversibleCubicCrnArb"
+uuid = "e4b7d219-8a3c-4f6e-91b2-7d5c3a8e1010"
+authors = ["Ivan Besevic <b.ivan.fr@gmail.com>"]
+version = "1.0.0"
+
+[deps]
+Arblib = "fb37089c-8514-4489-9461-98f9c8763369"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+
+[compat]
+Arblib = "1"
+JSON = "1"
+julia = "1.10"

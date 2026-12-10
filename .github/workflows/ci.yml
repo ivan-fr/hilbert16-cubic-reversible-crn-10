@@ -1,0 +1,256 @@
+name: CI - Triple-Certified Strictly Reversible R(3) CRN (10 Cycles - Lean 4.36.0 + Julia Arblib.jl + Python mpmath.iv + Paper)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lean-verify:
+    name: Engine 1 - Lean 4.36.0 Pure-Kernel Proofs, Hygiene & Strict Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify byte-exact witness SHA-256
+        working-directory: data
+        run: sha256sum -c SHA256SUMS
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache & build ReversibleCubicCrn
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build
+      - name: Hygiene check (zero sorry, admit, native_decide, axiom, unsafe, partial)
+        working-directory: lean
+        run: |
+          python3 -c '
+          import glob, re, sys
+          def strip_lean_comments(s):
+              out, i, n, depth = [], 0, len(s), 0
+              while i < n:
+                  if depth == 0 and s[i:i+2] == "--":
+                      while i < n and s[i] != "\n":
+                          i += 1
+                  elif s[i:i+2] == "/-":
+                      depth += 1
+                      i += 2
+                  elif depth > 0 and s[i:i+2] == "-/":
+                      depth -= 1
+                      i += 2
+                  elif depth == 0:
+                      out.append(s[i])
+                      i += 1
+                  else:
+                      if s[i] == "\n":
+                          out.append("\n")
+                      i += 1
+              return "".join(out)
+          files = ["ReversibleCubicCrn.lean"] + sorted(glob.glob("ReversibleCubicCrn/*.lean"))
+          pat = re.compile(r"\b(sorry|admit|native_decide|unsafe|partial)\b|^\s*axiom\b", re.M)
+          bad = []
+          for f in files:
+              code = strip_lean_comments(open(f, encoding="utf-8").read())
+              for m in pat.finditer(code):
+                  bad.append((f, m.group(0)))
+          if bad:
+              print("ERROR: forbidden Lean construct found:", bad)
+              sys.exit(1)
+          print(f"Hygiene check passed across {len(files)} files (0 forbidden constructs).")
+          '
+      - name: Verify Lean coefficients and rates match data/witness_crn.json byte-for-byte
+        run: |
+          python3 -c '
+          import fractions, json, re
+          w = json.load(open("data/witness_crn.json"))["systems"][0]
+          sys_lean = open("lean/ReversibleCubicCrn/System.lean", encoding="utf-8").read()
+          rev_lean = open("lean/ReversibleCubicCrn/ReversibleCRN.lean", encoding="utf-8").read()
+          monoms = [(0,0),(1,0),(0,1),(2,0),(1,1),(0,2),(3,0),(2,1),(1,2),(0,3)]
+          p_names = ["p00","p10","p01","p20","p11","p02","p30","p21","p12","p03"]
+          q_names = ["q00","q10","q01","q20","q11","q02","q30","q21","q12","q03"]
+          pm = {(t["px"], t["py"]): fractions.Fraction(t["num"], t["den"]) for t in w["P"]}
+          qm = {(t["px"], t["py"]): fractions.Fraction(t["num"], t["den"]) for t in w["Q"]}
+          def parse_def(src, name):
+              m = re.search(rf"noncomputable def {name} : ℝ := (.+)", src)
+              assert m, f"Missing {name}"
+              s = m.group(1).strip()
+              if s == "(0 : ℝ)": return fractions.Fraction(0)
+              m2 = re.match(r"\((-?\d+) : ℝ\) / \((\d+) : ℝ\)", s)
+              if m2: return fractions.Fraction(int(m2.group(1)), int(m2.group(2)))
+              m3 = re.match(r"\((-?\d+) : ℝ\)", s)
+              assert m3, f"Unparsed {name}: {s}"
+              return fractions.Fraction(int(m3.group(1)))
+          for name, mo in zip(p_names, monoms):
+              assert parse_def(sys_lean, name) == pm.get(mo, fractions.Fraction(0)), f"Mismatch {name}"
+          for name, mo in zip(q_names, monoms):
+              assert parse_def(sys_lean, name) == qm.get(mo, fractions.Fraction(0)), f"Mismatch {name}"
+          for i, rp in enumerate(w["reversible_pairs"], start=1):
+              assert parse_def(rev_lean, f"kf{i:02d}") == fractions.Fraction(rp["k_fwd_num"], rp["k_fwd_den"])
+              assert parse_def(rev_lean, f"kr{i:02d}") == fractions.Fraction(rp["k_rev_num"], rp["k_rev_den"])
+          print("Lean System.lean & ReversibleCRN.lean match data/witness_crn.json identically across all 20 monomials and all 30 rates.")
+          '
+      - name: Strict axiom audit (13 master theorems)
+        working-directory: lean
+        run: |
+          OUT=$(lake env lean CheckAxioms.lean 2>&1)
+          echo "$OUT"
+          COUNT=$(echo "$OUT" | grep -c "depends on axioms:")
+          echo "Audited theorems: $COUNT"
+          if [ "$COUNT" -lt 13 ]; then
+            echo "ERROR: expected at least 13 audited theorems, got $COUNT"
+            exit 1
+          fi
+          if echo "$OUT" | grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler"; then
+            echo "ERROR: non-standard axiom detected!"
+            exit 1
+          fi
+          echo "All $COUNT theorems depend strictly on standard axioms."
+
+  paper-build:
+    name: Pure 7-bit ASCII Check & Tectonic PDF Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check pure 7-bit ASCII on LaTeX source, witness & verifiers
+        run: |
+          python3 -c '
+          for p in [
+              "paper/main.tex",
+              "data/witness_crn.json",
+              "python/verify_crn_cycles.py",
+              "julia/src/ReversibleCubicCrnArb.jl",
+          ]:
+              data = open(p, "rb").read()
+              bad = [i for i, b in enumerate(data) if b >= 128]
+              assert not bad, f"{p}: Non-ASCII bytes found at offsets {bad[:10]}"
+              print(f"Pure 7-bit ASCII verified: {p} ({len(data)} bytes).")
+          '
+      - name: Install Tectonic and compile paper/main.pdf
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          ./tectonic -X compile paper/main.tex
+          test -s paper/main.pdf
+
+  julia-witness-audit:
+    name: Engine 2 - Julia Arblib.jl Exact R(3) CRN & SOS Witness Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify byte-exact witness SHA-256
+        working-directory: data
+        run: sha256sum -c SHA256SUMS
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.11"
+      - uses: julia-actions/cache@v2
+      - name: Instantiate Julia environment
+        run: julia --project=julia -e 'using Pkg; Pkg.instantiate()'
+      - name: Audit exact R(3) strict reversibility, single linkage class, foci & SOS Lyapunov
+        run: julia --project=julia julia/scripts/audit_witness.jl data/witness_crn.json
+
+  julia-verify-cycle:
+    name: Engine 2 - Julia Arblib.jl (${{ matrix.cycle }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cycle: [F1_1, F1_2, F1_3, F1_4, F1_5, F1_6, F2_1, F2_2, F2_3, F2_4]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify byte-exact witness SHA-256
+        working-directory: data
+        run: sha256sum -c SHA256SUMS
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.11"
+      - uses: julia-actions/cache@v2
+      - name: Instantiate Julia environment
+        run: julia --project=julia -e 'using Pkg; Pkg.instantiate()'
+      - name: Certify cycle ${{ matrix.cycle }} in FLINT-Arb + strict positivity R_{>0}^2
+        run: >
+          julia --project=julia julia/scripts/verify_cycle.jl
+          --witness data/witness_crn.json
+          --cycle "${{ matrix.cycle }}"
+          --export-tubes "julia_tubes_${{ matrix.cycle }}.json"
+      - name: Upload Julia certified 2D tube artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: julia-tubes-${{ matrix.cycle }}
+          path: julia_tubes_${{ matrix.cycle }}.json
+
+  julia-disjoint-positivity:
+    name: Engine 2 - Julia Global Positivity & 45/45 Disjointness Audit
+    runs-on: ubuntu-latest
+    needs: [julia-witness-audit, julia-verify-cycle]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify byte-exact witness SHA-256
+        working-directory: data
+        run: sha256sum -c SHA256SUMS
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.11"
+      - uses: julia-actions/cache@v2
+      - name: Instantiate Julia environment
+        run: julia --project=julia -e 'using Pkg; Pkg.instantiate()'
+      - name: Download all 10 Julia certified 2D tube artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ci_julia_tubes
+          pattern: julia-tubes-*
+      - name: Audit 10/10 cycles, strict R_{>0}^2 positivity & 45/45 2D disjointness
+        run: julia --project=julia julia/scripts/check_disjoint.jl --witness data/witness_crn.json --tubes-dir ci_julia_tubes
+
+  python-verify-cycle:
+    name: Engine 3 - Python mpmath.iv (${{ matrix.cycle }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cycle: [F1_1, F1_2, F1_3, F1_4, F1_5, F1_6, F2_1, F2_2, F2_3, F2_4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify byte-exact witness SHA-256
+        working-directory: data
+        run: sha256sum -c SHA256SUMS
+      - name: Install mpmath
+        run: pip install mpmath
+      - name: Certify cycle ${{ matrix.cycle }} in outward-rounded mpmath.iv + strict positivity R_{>0}^2
+        run: >
+          python3 python/verify_crn_cycles.py data/witness_crn.json
+          --cycle "${{ matrix.cycle }}"
+          --seg-workers 4
+          --export-tubes "py_tubes_${{ matrix.cycle }}.json"
+      - name: Upload Python certified 2D tube artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: py-tubes-${{ matrix.cycle }}
+          path: py_tubes_${{ matrix.cycle }}.json
+
+  python-disjoint-positivity:
+    name: Engine 3 - Python Global Positivity & 45/45 Disjointness Audit
+    runs-on: ubuntu-latest
+    needs: [python-verify-cycle]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify byte-exact witness SHA-256
+        working-directory: data
+        run: sha256sum -c SHA256SUMS
+      - name: Install mpmath
+        run: pip install mpmath
+      - name: Download all 10 Python certified 2D tube artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ci_py_tubes
+          pattern: py-tubes-*
+      - name: Audit 10/10 cycles, exact R(3) CRN replay, strict R_{>0}^2 positivity & 45/45 disjointness
+        run: python3 python/verify_crn_cycles.py data/witness_crn.json --check-disjoint ci_py_tubes
