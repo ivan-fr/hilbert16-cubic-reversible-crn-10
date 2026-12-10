@@ -187,6 +187,7 @@ private lemma crn10_pairs_pos :
   simp only [crnReversiblePairs, List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals constructor
+  all_goals dsimp only
   all_goals first
     | (unfold kf01; norm_num) | (unfold kr01; norm_num)
     | (unfold kf02; norm_num) | (unfold kr02; norm_num)
@@ -624,21 +625,21 @@ theorem r3_interior_spanning_basis_theorem
   · intro p hp
     simp only [pairs, List.mem_cons, List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, ha00, max_zero_add_pos _ c hc⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, max_zero_add_pos _ c hc, max_zero_add_pos _ c hc⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, max_zero_add_pos _ c hc, by linarith⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, ha01, max_zero_add_pos _ c hc⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, max_zero_add_pos _ c hc, by dsimp [s21]; linarith⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, ha02, by dsimp [s12]; linarith⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, hb00, max_zero_add_pos _ c hc⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, max_zero_add_pos _ c hc, max_zero_add_pos _ c hc⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, max_zero_add_pos _ c hc, by linarith⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, hb10, max_zero_add_pos _ c hc⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, max_zero_add_pos _ c hc, by dsimp [s12]; linarith⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, hb20, by dsimp [s21]; linarith⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, hb30, max_zero_add_pos _ c hc⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, max_zero_add_pos _ c hc, max_zero_add_pos _ c hc⟩
-    · exact ⟨by decide, by decide, by decide, by decide, by decide, max_zero_add_pos _ c hc, ha03⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, ha00, max_zero_add_pos _ c hc⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, max_zero_add_pos _ c hc, max_zero_add_pos _ c hc⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, max_zero_add_pos _ c hc, by linarith⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, ha01, max_zero_add_pos _ c hc⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, max_zero_add_pos _ c hc, by dsimp [s21]; linarith⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, ha02, by dsimp [s12]; linarith⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, hb00, max_zero_add_pos _ c hc⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, max_zero_add_pos _ c hc, max_zero_add_pos _ c hc⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, max_zero_add_pos _ c hc, by linarith⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, hb10, max_zero_add_pos _ c hc⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, max_zero_add_pos _ c hc, by dsimp [s12]; linarith⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, hb20, by dsimp [s21]; linarith⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, hb30, max_zero_add_pos _ c hc⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, max_zero_add_pos _ c hc, max_zero_add_pos _ c hc⟩
+    · exact ⟨by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, by dsimp only; decide, max_zero_add_pos _ c hc, ha03⟩
   · intro x y
     have h_a10 := split_pos_diff a10 c
     have h_a20 := split_pos_diff a20 c

@@ -483,6 +483,18 @@ class PlanarPolySystem:
             vy = vy * inv_d
         return [vx, vy]
 
+    def eval_rhs_centered_iv(self, x, y):
+        xm = x.mid
+        ym = y.mid
+        fm = self.eval_rhs_iv(xm, ym)
+        J = self.eval_jac_iv(x, y)
+        dx = x - xm
+        dy = y - ym
+        return [
+            fm[0] + J[0] * dx + J[1] * dy,
+            fm[1] + J[2] * dx + J[3] * dy,
+        ]
+
     def eval_jac_iv(self, x, y):
         one = iv.mpf(1)
         xp = [one] * (self.max_px + 1)
@@ -1286,7 +1298,7 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36, seg_workers=1):
 
     # Step 6: Rigorous non-equilibrium, transversality, and minimal-period check
     B0 = [B_u[0], B_u[1]]
-    f0_box = ode.eval_rhs_iv(B0[0], B0[1])
+    f0_box = ode.eval_rhs_centered_iv(B0[0], B0[1])
     trans0 = pn_iv[0] * f0_box[0] + pn_iv[1] * f0_box[1]
     if bool(trans0.a > 0):
         trans_sign = 1
@@ -1300,7 +1312,7 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36, seg_workers=1):
     # hence g(t) = n^T (x(t) - p0) != 0 on (0, t_dep] so the orbit cannot return to B0 there.
     m_dep = 0
     while m_dep < n_tubes:
-        ft = ode.eval_rhs_iv(all_tubes[m_dep][0], all_tubes[m_dep][1])
+        ft = ode.eval_rhs_centered_iv(all_tubes[m_dep][0], all_tubes[m_dep][1])
         tr = pn_iv[0] * ft[0] + pn_iv[1] * ft[1]
         ok_sign = bool(tr.a > 0) if trans_sign > 0 else bool(tr.b < 0)
         if not ok_sign:
@@ -1311,7 +1323,7 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36, seg_workers=1):
     # hence g(t) != 0 on [t_arr, T) so the orbit cannot hit B0 before T there.
     m_arr = n_tubes - 1
     while m_arr >= m_dep:
-        ft = ode.eval_rhs_iv(all_tubes[m_arr][0], all_tubes[m_arr][1])
+        ft = ode.eval_rhs_centered_iv(all_tubes[m_arr][0], all_tubes[m_arr][1])
         tr = pn_iv[0] * ft[0] + pn_iv[1] * ft[1]
         ok_sign = bool(tr.a > 0) if trans_sign > 0 else bool(tr.b < 0)
         if not ok_sign:
