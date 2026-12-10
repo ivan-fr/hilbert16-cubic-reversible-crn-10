@@ -1,10 +1,12 @@
 # Ten Certified Limit Cycles in a Globally Dissipative Strictly Reversible Trimolecular Mass-Action Chemical Reaction Network (`R(3) >= 10`, `W(3) >= 10`, `M(3) >= 10`, `S(3) >= 10`)
 
 [![CI](https://github.com/ivan-fr/hilbert16-cubic-reversible-crn-10/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/hilbert16-cubic-reversible-crn-10/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25068585.svg)](https://doi.org/10.5281/zenodo.25068585)
+[![HexagonMath](https://img.shields.io/badge/HexagonMath-2612.01130-purple.svg)](https://hexagonmath.org/2612.01130)
 [![Preprint PDF](https://img.shields.io/badge/Preprint-PDF-blue.svg)](paper/main.pdf)
 
 **Author:** Ivan Besevic (Independent Researcher, ORCID: [0009-0004-4124-1465](https://orcid.org/0009-0004-4124-1465))  
-**Preprint:** [paper/main.pdf](paper/main.pdf)  
+**Archive & Preprint:** Zenodo [`10.5281/zenodo.25068585`](https://zenodo.org/records/25068585) (Concept DOI [`10.5281/zenodo.25068584`](https://doi.org/10.5281/zenodo.25068584)) | HexagonMath [`hexagon:2612.01130`](https://hexagonmath.org/2612.01130) | [paper/main.pdf](paper/main.pdf)  
 **Acknowledgments:** Developed with research, formalization, and verification assistance from **Google Gemini Neon**.
 
 ---

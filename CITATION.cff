@@ -10,6 +10,17 @@ authors:
 type: software
 license: MIT
 repository-code: "https://github.com/ivan-fr/hilbert16-cubic-reversible-crn-10"
+doi: "10.5281/zenodo.25068585"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25068585"
+    description: "Zenodo version DOI"
+  - type: doi
+    value: "10.5281/zenodo.25068584"
+    description: "Zenodo concept DOI"
+  - type: other
+    value: "hexagon:2612.01130"
+    description: "HexagonMath preprint identifier"
 version: "1.0.0"
 date-released: "2026-12-10"
 keywords:
